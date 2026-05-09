@@ -1,0 +1,23 @@
+[
+  {
+    "rank": 1,
+    "countryCode": "us",
+    "userName": "Champion",
+    "score": 50000,
+    "turns": 300
+  },
+  {
+    "rank": 2,
+    "countryCode": "kr",
+    "userName": "ProGamer",
+    "score": 35000,
+    "turns": 250
+  },
+  {
+    "rank": 3,
+    "countryCode": "jp",
+    "userName": "Master",
+    "score": 25000,
+    "turns": 200
+  }
+]

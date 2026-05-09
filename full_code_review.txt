@@ -1,0 +1,220 @@
+=
+œŒÀÕ€… ¿Õ¿À»«  Œƒ¿ - 2026-03-13 22:08:43
+ƒËÂÍÚÓËˇ: C:\Projects\My project\Assets\Bricks Breaker\Scripts\3_Play
+=
+
+—“–” “”–¿ œ–Œ≈ “¿:
+------------------
+  ?? Block
+  ?? Player
+  ?? UI
+
+—œ»—Œ  ¬—≈’ ‘¿…ÀŒ¬:
+--------------------
+  ?? Block\Block.cs (3 KB)
+  ?? Block\BlockBall.cs (2.05 KB)
+  ?? Block\BlockBase.cs (3.06 KB)
+  ?? Block\BlockGroup.cs (8.28 KB)
+?? CtrBlock.cs (2.46 KB)
+?? CtrGame.cs (6.95 KB)
+?? CtrPool.cs (1.18 KB)
+?? CtrUI.cs (9.58 KB)
+  ?? Player\Ball.cs (6.97 KB)
+  ?? Player\DragRotation.cs (1.73 KB)
+  ?? Player\GuideLine.cs (10.03 KB)
+  ?? Player\Player.cs (10.15 KB)
+?? ScoreDisplay.cs (1.17 KB)
+?? SetTriggerPos.cs (0.91 KB)
+?? SpeedManager.cs (3.42 KB)
+?? TiltCamera.cs (0.87 KB)
+  ?? UI\AllClear.cs (0.92 KB)
+  ?? UI\ComboEffect.cs (2.21 KB)
+  ?? UI\ComboEffectText.cs (4.3 KB)
+  ?? UI\PopupContinue.cs (2.84 KB)
+  ?? UI\PopupPause.cs (3.66 KB)
+  ?? UI\TextDamage.cs (2.63 KB)
+
+
+=
+—Œƒ≈–∆»ÃŒ≈ ‘¿…ÀŒ¬:
+=
+
+
+
+================================================================================
+‘¿…À: Block\Block.cs
+================================================================================
+¬ÒÂ„Ó ÒÚÓÍ: 110
+----------------------------------------
+   1: using System.Collections;
+   2: using System.Collections.Generic;
+   3: using UnityEngine;
+   4: using DG.Tweening;
+   5: 
+   6: public class Block : BlockBase
+   7: {
+   8:     public SpriteRenderer shadow;
+   9:     public ParticleSystem fxHit;
+  10: 
+  11:     private int bHealth;
+  12: 
+  13:     private float bSpriteCount;
+  14:     private float valueB = 0.1f;
+  15:     private float valueA = 0.11f;
+  16: 
+  17:     private void OnEnable()
+  18:     {
+  19:         // ƒÓ·‡‚ÎˇÂÏ ÚÂ„ "Block" ÔË ‡ÍÚË‚‡ˆËË
+  20:         gameObject.tag = "Block";
+  21:         Reset();
+  22:     }
+  23: 
+  24:     public override void Reset()
+  25:     {
+  26:         shadow.DOKill();
+  27:         shadow.DOFade(0f, 0f);
+  28:         mySprite.DOKill();
+  29:         mySprite.DOFade(0f, 0f);
+  30: 
+  31:         mySprite.transform.DOKill();
+  32:         mySprite.transform.DOScale(1f, 0f);
+  33: 
+  34:         transform.DOKill();
+  35:         transform.DOLocalMoveY(0.3f, 0f);
+  36:     }
+  37: 
+  38: 
+  39:     public override void SetData(int health)
+  40:     {
+  41:         int turn = CtrGame.instance.turnCount;
+  42:         bSpriteCount = (valueB * turn) + (valueA * turn);
+  43: 
+  44:         bHealth = health;
+  45: 
+  46:         if (bSpriteCount > CtrBlock.instance.blockSprites.Length - 1)
+  47:         {
+  48:             bSpriteCount = CtrBlock.instance.blockSprites.Length - 1;
+  49:         }
+  50: 
+  51:         mySprite.sprite = CtrBlock.instance.blockSprites[(int) bSpriteCount];
+  52: 
+  53:         InAnimation();
+  54:         base.SetData(health);
+  55:     }
+  56: 
+  57:     void InAnimation()
+  58:     {
+  59:         shadow.DOFade(1f, 0.2f).SetEase(Ease.OutCubic);
+  60:         mySprite.DOFade(1f, 0.2f).SetEase(Ease.OutCubic);
+  61:         transform.DOLocalMoveY(0f, 0.2f).SetEase(Ease.OutCubic);
+  62:     }
+  63: 
+  64:     public override void InDamage(Collision2D collision)
+  65:     {
+  66:         base.InDamage(collision);
+  67:         if (bHealth <= bSpriteCount)
+  68:         {
+  69:             int h = blockHealth - 1;
+  70:             if (h < 0)
+  71:             {
+  72:                 h = 0;
+  73:             }
+  74: 
+  75:             mySprite.sprite = CtrBlock.instance.blockSprites[h];
+  76:         }
+  77:         else
+  78:         {
+  79:             float value = (float) blockHealth / (((float) bHealth / bSpriteCount));
+  80:             mySprite.sprite = CtrBlock.instance.blockSprites[(int) value];
+  81:         }
+  82:     }
+  83: 
+  84:     public override void HitFx()
+  85:     {
+  86:         textHealht.transform.DOKill();
+  87:         textHealht.transform.DOScale(0.1f, 0f);
+  88:         textHealht.transform.DOScale(0.125f, 0.05f).SetEase(Ease.OutCubic).OnComplete(() =>
+  89:         {
+  90:             textHealht.transform.DOScale(0.1f, 0.05f).SetEase(Ease.OutCubic);
+  91:         });
+  92: 
+  93:         fxHit.Play();
+  94:         //PoolManager.Despawn(PoolManager.Spawn(CtrPool.instance.pFxBlockHit, transform.position, Quaternion.identity), 1f);
+  95: 
+  96:         mySprite.DOKill();
+  97:         mySprite.transform.DOScale(0.95f, 0.1f).SetEase(Ease.OutCubic).OnComplete(() =>
+  98:         {
+  99:             mySprite.transform.DOScale(1f, 0.1f).SetEase(Ease.OutCirc);
+ 100:         });
+ 101:         //spriteHit.DOKill();
+ 102:         //spriteHit.DOFade(0f, 0f);
+ 103:         //spriteHit.DOFade(1f, 0.05f).SetEase(Ease.OutCubic).OnComplete(()=> {
+ 104:         //    spriteHit.DOFade(0f, 0.1f).SetEase(Ease.Linear);
+ 105:         //});
+ 106: 
+ 107:         base.HitFx();
+ 108:     }
+ 109: 
+ 110: }
+
+
+================================================================================
+‘¿…À: Block\BlockBall.cs
+================================================================================
+¬ÒÂ„Ó ÒÚÓÍ: 64
+----------------------------------------
+   1: using System.Collections;
+   2: using System.Collections.Generic;
+   3: using UnityEngine;
+   4: using DG.Tweening;
+   5: 
+   6: public class BlockBall : BlockBase
+   7: {
+   8: 
+   9: 
+  10:     public ParticleSystem fxLoop;
+  11:     public ParticleSystem fxGet;
+  12: 
+  13:     private void OnEnable()
+  14:     {
+  15:         // ƒÓ·‡‚ÎˇÂÏ ÚÂ„ "Block" ÔË ‡ÍÚË‚‡ˆËË
+  16:         gameObject.tag = "Block";
+  17:         Reset();
+  18:     }
+  19: 
+  20:     public override void Reset()
+  21:     {
+  22:         //mySprite.transform.DOKill();
+  23:         //mySprite.transform.DOScale(0f, 0f);
+  24:     }
+  25: 
+  26:     public override void SetData(int health)
+  27:     {
+  28:         GetComponent<CircleCollider2D>().enabled = true;
+  29:         //mySprite.transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack);
+  30:         transform.DOLocalMoveY(0f, 0f);
+  31:         fxLoop.gameObject.SetActive(true);
+  32:         base.SetData(health);
+  33:     }
+  34: 
+  35:     private void OnTriggerEnter2D(Collider2D collision)
+  36:     {
+  37:         if (isDestory) return;
+  38: 
+  39:         if (collision.CompareTag("Ball"))
+  40:         {
+  41: #if UNITY_IOS
+  42:             if (PlayManager.Instance.isHaptic) 
+  43:             {
+  44:                 //iOSHapticFeedback.Instance.Trigger(iOSHapticFeedback.iOSFeedbackType.SelectionChange);
+  45:                 //0 : small 1 : light 2 : midium 3 : heavy 4 : success 5 : warring 6 : falure 7 : onoff 
+  46:             }
+  47: #endif
+  48:             
+  49:             blockGroup.blockBases.Remove(this);
+  50:             CtrBlock.instance.CheckAllClear();
+  51:             fxGet.Play();
+  52: 
+  53:             GetComponent<CircleCollider2D>().enabled = false;
+  54:             PoolManager.Despawn(PoolManager.Spawn(CtrPool.instance.pFxBallGet, transform.position, Quaternion.identity),
+  55:                 1f);
